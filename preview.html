@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Preview Webview A3</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        font-family: "Segoe UI", system-ui, sans-serif;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: radial-gradient(circle at top, #1a2235, #0a0d16);
+        color: #f5f5f5;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 2rem 1rem 3rem;
+        gap: 1.5rem;
+      }
+
+      header {
+        text-align: center;
+      }
+
+      header h1 {
+        margin-bottom: 0.25rem;
+        font-size: clamp(1.5rem, 2.5vw, 2.25rem);
+      }
+
+      header p {
+        margin: 0;
+        opacity: 0.85;
+      }
+
+      form {
+        width: min(720px, 100%);
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 1rem;
+        padding: 1.25rem;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        font-size: 0.95rem;
+      }
+
+      input,
+      button {
+        font: inherit;
+        padding: 0.55rem 0.75rem;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        background: rgba(0, 0, 0, 0.25);
+        color: inherit;
+      }
+
+      button {
+        cursor: pointer;
+        transition: background 0.2s ease;
+      }
+
+      button:hover {
+        background: rgba(66, 154, 255, 0.4);
+      }
+
+      .preview-wrapper {
+        width: min(420px, 100%);
+        aspect-ratio: 9 / 16;
+        border-radius: 24px;
+        border: 2px solid rgba(255, 255, 255, 0.15);
+        overflow: hidden;
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+        background: #05070d;
+      }
+
+      iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+      }
+
+      .hint {
+        font-size: 0.9rem;
+        opacity: 0.75;
+        text-align: center;
+        max-width: 560px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Simulador Webview A3</h1>
+      <p>Prueba cómo se ve el despliegue de Vercel dentro de un contenedor reducido.</p>
+    </header>
+
+    <form id="config-form">
+      <label>
+        URL de invitación
+        <input
+          type="url"
+          name="invitation"
+          placeholder="https://enrollsandbox.idfactory.me/enroll?..."
+          value="https://enrollsandbox.idfactory.me/enroll?SubCustomer=GNBCOLOMBIA&key=88f0895fc36a4475a83d3982975ff67412112025024715207"
+          required
+        />
+      </label>
+      <label>
+        Token
+        <input
+          type="text"
+          name="token"
+          placeholder="eyJhbGciOi..."
+          required
+        />
+      </label>
+      <div style="grid-column: 1 / -1; display: flex; justify-content: flex-end">
+        <button type="submit">Actualizar vista</button>
+      </div>
+    </form>
+
+    <div class="preview-wrapper">
+      <iframe
+        id="webview-preview"
+        title="Vista embebida A3"
+        src="about:blank"
+        allow="clipboard-read; clipboard-write"
+      ></iframe>
+    </div>
+
+    <p class="hint">
+      El iframe carga <code>https://spike-webview-opal.vercel.app/index.html</code> con los parámetros
+      proporcionados. Úsalo para validar la experiencia antes de integrarlo en Appian.
+    </p>
+
+    <script>
+      const BASE_URL = "https://spike-webview-opal.vercel.app/index.html";
+      const form = document.getElementById("config-form");
+      const frame = document.getElementById("webview-preview");
+
+      function buildUrl(invitation, token) {
+        const params = new URLSearchParams();
+        params.set("url", invitation);
+        params.set("token", token);
+        return `${BASE_URL}?${params.toString()}`;
+      }
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const formData = new FormData(form);
+        const invitation = formData.get("invitation");
+        const token = formData.get("token");
+
+        if (!invitation || !token) {
+          alert("Necesitas ingresar la url de invitación y el token.");
+          return;
+        }
+
+        frame.src = buildUrl(invitation, token);
+      });
+    </script>
+  </body>
+</html>

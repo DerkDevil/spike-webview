@@ -114,10 +114,8 @@
 
     <script type="module">
       const SCRIPT_URL = "https://id-webcomponent-sandbox-factory.s3.amazonaws.com/demo/demo.esm.js";
-      const DEFAULT_INVITATION_URL = "https://enrollsandbox.idfactory.me/enroll?SubCustomer=GNBCOLOMBIA&key=88f0895fc36a4475a83d3982975ff67412112025024715207";
       const SEARCH_PARAMS = new URLSearchParams(window.location.search);
-      const invitationUrlFromQuery = SEARCH_PARAMS.get("url");
-      const invitationUrl = invitationUrlFromQuery || DEFAULT_INVITATION_URL;
+      const invitationUrl = SEARCH_PARAMS.get("url");
       const bearerToken = SEARCH_PARAMS.get("token");
       const wrapper = document.getElementById("component-wrapper");
       const statusNode = document.getElementById("status");
@@ -130,18 +128,21 @@
       }
 
       function ensureParams() {
+        const missing = [];
+
         if (!invitationUrl) {
-          statusNode.classList.add("error");
-          statusNode.innerHTML = `No se pudo determinar la <code>url</code> de invitación.`;
-          log("Parámetros incompletos: url es obligatoria");
-          throw new Error("Missing required invitation url");
+          missing.push("url");
         }
 
         if (!bearerToken) {
+          missing.push("token");
+        }
+
+        if (missing.length) {
           statusNode.classList.add("error");
-          statusNode.innerHTML = `Falta el parámetro <code>token</code> en la query string.`;
-          log("Parámetros incompletos: token es obligatorio");
-          throw new Error("Missing required token parameter");
+          statusNode.innerHTML = `Faltan los parámetros <code>${missing.join(", ")}</code> en la query string.`;
+          log(`Parámetros incompletos: ${missing.join(", ")} son obligatorios`);
+          throw new Error("Missing required query parameters");
         }
       }
 
@@ -188,10 +189,6 @@
         }
 
         try {
-          if (!invitationUrlFromQuery) {
-            log("Usando URL de invitación por defecto", { url: invitationUrl });
-          }
-
           log("Cargando script remoto...");
           await loadScript(SCRIPT_URL, "genie-component-script");
           log("Script cargado");
